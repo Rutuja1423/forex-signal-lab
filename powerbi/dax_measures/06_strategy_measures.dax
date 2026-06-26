@@ -1,0 +1,62 @@
+-- 06_strategy_measures.dax
+-- Trading strategy-specific attribution and ranking for Power BI
+
+MACross PnL = CALCULATE([Net PnL], 'dim_strategy'[StrategyName] = "MA_Cross")
+
+RSIReversal PnL = CALCULATE([Net PnL], 'dim_strategy'[StrategyName] = "RSI_Reversal")
+
+MACDTrend PnL = CALCULATE([Net PnL], 'dim_strategy'[StrategyName] = "MACD_Trend")
+
+MLRF PnL = CALCULATE([Net PnL], 'dim_strategy'[StrategyName] = "ML_RF")
+
+MLXGB PnL = CALCULATE([Net PnL], 'dim_strategy'[StrategyName] = "ML_XGB")
+
+RLPPO PnL = CALCULATE([Net PnL], 'dim_strategy'[StrategyName] = "RL_PPO")
+
+CompositeStrat PnL = CALCULATE([Net PnL], 'dim_strategy'[StrategyName] = "Composite")
+
+MACross Win Rate = CALCULATE([Win Rate], 'dim_strategy'[StrategyName] = "MA_Cross")
+
+RSIReversal Win Rate = CALCULATE([Win Rate], 'dim_strategy'[StrategyName] = "RSI_Reversal")
+
+MACDTrend Win Rate = CALCULATE([Win Rate], 'dim_strategy'[StrategyName] = "MACD_Trend")
+
+MLRF Win Rate = CALCULATE([Win Rate], 'dim_strategy'[StrategyName] = "ML_RF")
+
+MLXGB Win Rate = CALCULATE([Win Rate], 'dim_strategy'[StrategyName] = "ML_XGB")
+
+RLPPO Win Rate = CALCULATE([Win Rate], 'dim_strategy'[StrategyName] = "RL_PPO")
+
+CompositeStrat Win Rate = CALCULATE([Win Rate], 'dim_strategy'[StrategyName] = "Composite")
+
+Strategy PnL Contribution Pct = 
+VAR TotalProfit = CALCULATE([Net PnL], ALL('dim_strategy'))
+RETURN DIVIDE([Net PnL], TotalProfit, 0)
+
+Best Strategy = 
+FIRSTNONBLANK(
+    TOPN(
+        1,
+        ADDCOLUMNS(
+            VALUES('dim_strategy'[StrategyName]),
+            "StrategyProfit", [Net PnL]
+        ),
+        [StrategyProfit],
+        DESC
+    ),
+    'dim_strategy'[StrategyName]
+)
+
+Worst Strategy = 
+FIRSTNONBLANK(
+    TOPN(
+        1,
+        ADDCOLUMNS(
+            VALUES('dim_strategy'[StrategyName]),
+            "StrategyProfit", [Net PnL]
+        ),
+        [StrategyProfit],
+        ASC
+    ),
+    'dim_strategy'[StrategyName]
+)

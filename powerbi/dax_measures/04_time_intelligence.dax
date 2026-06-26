@@ -1,0 +1,77 @@
+-- 04_time_intelligence.dax
+-- Time intelligence and rolling metrics for Power BI
+
+MTD PnL = TOTALMTD([Net PnL], 'dim_date'[Date])
+
+QTD PnL = TOTALQTD([Net PnL], 'dim_date'[Date])
+
+YTD PnL = TOTALYTD([Net PnL], 'dim_date'[Date])
+
+MTD Win Rate = 
+CALCULATE(
+    [Win Rate],
+    DATESMTD('dim_date'[Date])
+)
+
+YTD Win Rate = 
+CALCULATE(
+    [Win Rate],
+    DATESYTD('dim_date'[Date])
+)
+
+MTD Trades Count = 
+CALCULATE(
+    [Trades Count],
+    DATESMTD('dim_date'[Date])
+)
+
+YTD Trades Count = 
+CALCULATE(
+    [Trades Count],
+    DATESYTD('dim_date'[Date])
+)
+
+Prior Month PnL = 
+CALCULATE(
+    [Net PnL],
+    DATEADD('dim_date'[Date], -1, MONTH)
+)
+
+Prior Quarter PnL = 
+CALCULATE(
+    [Net PnL],
+    DATEADD('dim_date'[Date], -1, QUARTER)
+)
+
+Prior Year PnL = 
+CALCULATE(
+    [Net PnL],
+    DATEADD('dim_date'[Date], -1, YEAR)
+)
+
+MoM PnL Change = 
+[Net PnL] - [Prior Month PnL]
+
+MoM PnL Change Pct = 
+DIVIDE([MoM PnL Change], ABS([Prior Month PnL]), 0)
+
+YoY PnL Change = 
+[Net PnL] - [Prior Year PnL]
+
+Rolling 30 Day PnL = 
+CALCULATE(
+    [Net PnL],
+    DATESINPERIOD('dim_date'[Date], LASTDATE('dim_date'[Date]), -30, DAY)
+)
+
+Rolling 30 Day Volatility = 
+CALCULATE(
+    [Daily Volatility],
+    DATESINPERIOD('dim_date'[Date], LASTDATE('dim_date'[Date]), -30, DAY)
+)
+
+Rolling 30 Day Sharpe = 
+CALCULATE(
+    [Sharpe Ratio],
+    DATESINPERIOD('dim_date'[Date], LASTDATE('dim_date'[Date]), -30, DAY)
+)

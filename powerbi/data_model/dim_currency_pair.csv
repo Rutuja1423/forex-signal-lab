@@ -1,0 +1,6 @@
+PairID,PairName,BaseCurrency,QuoteCurrency,Region,PipSize
+1,EUR/USD,EUR,USD,Europe/US,0.0001
+2,USD/JPY,USD,JPY,Asia,0.01
+3,GBP/USD,GBP,USD,Europe/US,0.0001
+4,AUD/USD,AUD,USD,Pacific/US,0.0001
+5,USD/INR,USD,INR,Asia,0.01

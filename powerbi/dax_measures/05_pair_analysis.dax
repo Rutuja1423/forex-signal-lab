@@ -1,0 +1,64 @@
+-- 05_pair_analysis.dax
+-- Currency pair-specific analytics and ranking for Power BI
+
+EURUSD PnL = CALCULATE([Net PnL], 'dim_currency_pair'[PairName] = "EUR/USD")
+
+USDJPY PnL = CALCULATE([Net PnL], 'dim_currency_pair'[PairName] = "USD/JPY")
+
+GBPUSD PnL = CALCULATE([Net PnL], 'dim_currency_pair'[PairName] = "GBP/USD")
+
+AUDUSD PnL = CALCULATE([Net PnL], 'dim_currency_pair'[PairName] = "AUD/USD")
+
+USDINR PnL = CALCULATE([Net PnL], 'dim_currency_pair'[PairName] = "USD/INR")
+
+EURUSD Win Rate = CALCULATE([Win Rate], 'dim_currency_pair'[PairName] = "EUR/USD")
+
+USDJPY Win Rate = CALCULATE([Win Rate], 'dim_currency_pair'[PairName] = "USD/JPY")
+
+GBPUSD Win Rate = CALCULATE([Win Rate], 'dim_currency_pair'[PairName] = "GBP/USD")
+
+AUDUSD Win Rate = CALCULATE([Win Rate], 'dim_currency_pair'[PairName] = "AUD/USD")
+
+USDINR Win Rate = CALCULATE([Win Rate], 'dim_currency_pair'[PairName] = "USD/INR")
+
+EURUSD Trades Count = CALCULATE([Trades Count], 'dim_currency_pair'[PairName] = "EUR/USD")
+
+USDJPY Trades Count = CALCULATE([Trades Count], 'dim_currency_pair'[PairName] = "USD/JPY")
+
+GBPUSD Trades Count = CALCULATE([Trades Count], 'dim_currency_pair'[PairName] = "GBP/USD")
+
+AUDUSD Trades Count = CALCULATE([Trades Count], 'dim_currency_pair'[PairName] = "AUD/USD")
+
+USDINR Trades Count = CALCULATE([Trades Count], 'dim_currency_pair'[PairName] = "USD/INR")
+
+Pair PnL Contribution Pct = 
+VAR TotalProfit = CALCULATE([Net PnL], ALL('dim_currency_pair'))
+RETURN DIVIDE([Net PnL], TotalProfit, 0)
+
+Best Performing Pair = 
+FIRSTNONBLANK(
+    TOPN(
+        1,
+        ADDCOLUMNS(
+            VALUES('dim_currency_pair'[PairName]),
+            "PairProfit", [Net PnL]
+        ),
+        [PairProfit],
+        DESC
+    ),
+    'dim_currency_pair'[PairName]
+)
+
+Worst Performing Pair = 
+FIRSTNONBLANK(
+    TOPN(
+        1,
+        ADDCOLUMNS(
+            VALUES('dim_currency_pair'[PairName]),
+            "PairProfit", [Net PnL]
+        ),
+        [PairProfit],
+        ASC
+    ),
+    'dim_currency_pair'[PairName]
+)

@@ -1,0 +1,82 @@
+-- 03_risk_measures.dax
+-- Risk analytics, VaR, and drawdown measures for Power BI
+
+Portfolio Equity = [Initial Capital] + [Net PnL]
+
+Peak Portfolio Value = 
+CALCULATE(
+    MAXX(
+        ADDCOLUMNS(
+            ALLSELECTED('dim_date'),
+            "RunningEquity", [Initial Capital] + CALCULATE([Net PnL], FILTER(ALL('dim_date'), 'dim_date'[DateKey] <= EARLIER('dim_date'[DateKey])))
+        ),
+        [RunningEquity]
+    )
+)
+
+Max Drawdown Amount = 
+VAR PeakVal = [Peak Portfolio Value]
+VAR CurrEquity = [Portfolio Equity]
+VAR DD = PeakVal - CurrEquity
+RETURN IF(DD > 0, DD, 0)
+
+Max Drawdown Percent = 
+DIVIDE([Max Drawdown Amount], [Peak Portfolio Value], 0)
+
+Current Drawdown = [Max Drawdown Amount]
+
+Current Drawdown Percent = [Max Drawdown Percent]
+
+Daily Volatility = STDEV.S('fact_market_data'[Return_1H]) * SQRT(24)
+
+Parametric VaR 95 = 
+VAR Vol = [Daily Volatility]
+VAR MeanRet = [Daily Returns Mean]
+RETURN (MeanRet - 1.645 * Vol) * [Portfolio Equity]
+
+Parametric VaR 99 = 
+VAR Vol = [Daily Volatility]
+VAR MeanRet = [Daily Returns Mean]
+RETURN (MeanRet - 2.33 * Vol) * [Portfolio Equity]
+
+CVaR 95 = 
+VAR Vol = [Daily Volatility]
+VAR MeanRet = [Daily Returns Mean]
+VAR Alpha = 0.05
+VAR Z = 1.645
+VAR PDF_Z = 0.103  -- Normal distribution PDF value at 1.645
+RETURN (MeanRet - Vol * (PDF_Z / Alpha)) * [Portfolio Equity]
+
+Historical VaR 95 = 
+PERCENTILE.INC('fact_market_data'[Return_1H], 0.05) * [Portfolio Equity] * SQRT(24)
+
+Historical VaR 99 = 
+PERCENTILE.INC('fact_market_data'[Return_1H], 0.01) * [Portfolio Equity] * SQRT(24)
+
+Expected Shortfall 95 = 
+VAR VaRVal = PERCENTILE.INC('fact_market_data'[Return_1H], 0.05)
+VAR TailReturns = FILTER('fact_market_data', 'fact_market_data'[Return_1H] <= VaRVal)
+RETURN CALCULATE(AVERAGE('fact_market_data'[Return_1H]), TailReturns) * [Portfolio Equity] * SQRT(24)
+
+Avg Position Size = AVERAGE('fact_trades'[PositionSize])
+
+Max Position Exposure = MAX('fact_trades'[PositionSize])
+
+Total Margin Exposure = SUM('fact_trades'[PositionSize])
+
+Kelly Fraction Dax = 
+VAR WR = [Win Rate]
+VAR Ratio = [Win Loss Ratio]
+RETURN IF(Ratio > 0, WR - (1 - WR) / Ratio, 0)
+
+Half Kelly Fraction Dax = [Kelly Fraction Dax] * 0.5
+
+Kelly Lot Size = 
+VAR KF = [Half Kelly Fraction Dax]
+VAR Cap = [Portfolio Equity]
+RETURN DIVIDE(Cap * KF, 100000, 0)
+
+Risk Adjusted PnL = 
+VAR NetProfit = [Net PnL]
+VAR MaxDD = [Max Drawdown Amount]
+RETURN NetProfit - MaxDD

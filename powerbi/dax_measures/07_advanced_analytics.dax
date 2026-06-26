@@ -1,0 +1,44 @@
+-- 07_advanced_analytics.dax
+-- Session and regime attribution, and advanced ratios for Power BI
+
+LondonSession PnL = CALCULATE([Net PnL], 'dim_time'[Session] = "London")
+
+NYSession PnL = CALCULATE([Net PnL], 'dim_time'[Session] = "NY")
+
+TokyoSession PnL = CALCULATE([Net PnL], 'dim_time'[Session] = "Tokyo")
+
+SydneySession PnL = CALCULATE([Net PnL], 'dim_time'[Session] = "Sydney")
+
+OverlapSession PnL = CALCULATE([Net PnL], 'dim_time'[Session] = "London-NY Overlap")
+
+RegimeLowVol PnL = CALCULATE([Net PnL], 'fact_market_data'[Regime] = "LOW_VOL")
+
+RegimeNormalPnL = CALCULATE([Net PnL], 'fact_market_data'[Regime] = "NORMAL")
+
+RegimeHighVol PnL = CALCULATE([Net PnL], 'fact_market_data'[Regime] = "HIGH_VOL")
+
+RegimeCrisis PnL = CALCULATE([Net PnL], 'fact_market_data'[Regime] = "CRISIS")
+
+AvgRealizedPips = AVERAGE('fact_trades'[PnL_Pips])
+
+MaxRealizedPips = MAX('fact_trades'[PnL_Pips])
+
+MinRealizedPips = MIN('fact_trades'[PnL_Pips])
+
+AvgReturnPerTrade = AVERAGE('fact_trades'[PnL]) / [Initial Capital]
+
+Composite Signal Quality Score Dax = 
+VAR WR = [Win Rate] * 100.0
+VAR PF = MIN([Profit Factor] / 3.0, 1.0) * 100.0
+VAR DD = MAX(1.0 - [Max Drawdown Percent], 0.0) * 100.0
+VAR SH = MIN(MAX([Sharpe Ratio], 0.0) / 3.0, 1.0) * 100.0
+RETURN 0.25 * WR + 0.25 * PF + 0.25 * DD + 0.25 * SH
+
+Ulcer Index Proxy = 
+VAR DDSquareMean = AVERAGEA(ADDCOLUMNS(VALUES('dim_date'), "DDSqr", [Max Drawdown Percent]^2))
+RETURN SQRT(DDSquareMean)
+
+Win Loss Pip Ratio Dax = 
+VAR AvgWinPips = CALCULATE(AVERAGE('fact_trades'[PnL_Pips]), 'fact_trades'[PnL_Pips] > 0)
+VAR AvgLossPips = ABS(CALCULATE(AVERAGE('fact_trades'[PnL_Pips]), 'fact_trades'[PnL_Pips] <= 0))
+RETURN DIVIDE(AvgWinPips, AvgLossPips, 0)

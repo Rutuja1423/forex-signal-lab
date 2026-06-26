@@ -1,0 +1,83 @@
+-- 02_performance_measures.dax
+-- Performance attribution and execution metrics for Power BI
+
+Total PnL = SUM('fact_trades'[PnL])
+
+Gross Profit = CALCULATE(SUM('fact_trades'[PnL]), 'fact_trades'[PnL] > 0)
+
+Gross Loss = ABS(CALCULATE(SUM('fact_trades'[PnL]), 'fact_trades'[PnL] <= 0))
+
+Profit Factor = DIVIDE([Gross Profit], [Gross Loss], [Gross Profit])
+
+Win Rate = 
+DIVIDE(
+    CALCULATE(COUNTROWS('fact_trades'), 'fact_trades'[PnL] > 0),
+    COUNTROWS('fact_trades'),
+    0
+)
+
+Loss Rate = 1 - [Win Rate]
+
+Total Wins Count = CALCULATE(COUNTROWS('fact_trades'), 'fact_trades'[PnL] > 0)
+
+Total Losses Count = CALCULATE(COUNTROWS('fact_trades'), 'fact_trades'[PnL] <= 0)
+
+Avg Win = DIVIDE([Gross Profit], [Total Wins Count], 0)
+
+Avg Loss = DIVIDE([Gross Loss], [Total Losses Count], 0)
+
+Win Loss Ratio = DIVIDE([Avg Win], [Avg Loss], 0)
+
+Expectancy = 
+([Win Rate] * [Avg Win]) - ([Loss Rate] * [Avg Loss])
+
+Max Win = MAX('fact_trades'[PnL])
+
+Max Loss = MIN('fact_trades'[PnL])
+
+Total Commission = SUM('fact_trades'[Commission])
+
+Net PnL = [Total PnL] - [Total Commission]
+
+Initial Capital = 100000.0
+
+Return on Capital = DIVIDE([Net PnL], [Initial Capital], 0)
+
+Trades Count = COUNTROWS('fact_trades')
+
+Avg Holding Hours = AVERAGE('fact_trades'[HoldingDays]) * 24
+
+Recovery Factor = 
+VAR MaxDD = [Max Drawdown Amount]
+RETURN DIVIDE([Net PnL], MaxDD, [Net PnL])
+
+Daily Returns Mean = AVERAGE('fact_market_data'[Return_1H]) * 24
+
+Daily Returns StdDev = STDEV.S('fact_market_data'[Return_1H]) * SQRT(24)
+
+Sharpe Ratio = 
+DIVIDE(
+    [Daily Returns Mean],
+    [Daily Returns StdDev],
+    0
+) * SQRT(252)
+
+Downside StdDev = 
+VAR MeanRet = [Daily Returns Mean]
+VAR NegReturns = FILTER('fact_market_data', 'fact_market_data'[Return_1H] < 0)
+RETURN
+CALCULATE(
+    STDEV.S('fact_market_data'[Return_1H]),
+    NegReturns
+) * SQRT(24)
+
+Sortino Ratio = 
+DIVIDE(
+    [Daily Returns Mean],
+    [Downside StdDev],
+    0
+) * SQRT(252)
+
+Annualized Return = [Daily Returns Mean] * 252
+
+Annualized Volatility = [Daily Returns StdDev] * SQRT(252)

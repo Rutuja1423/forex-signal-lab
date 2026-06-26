@@ -1,0 +1,88 @@
+-- 01_core_signal_measures.dax
+-- Core signal metrics for Forex Signal Lab
+
+Total Signals = COUNTROWS('fact_signals')
+
+Buy Signals = CALCULATE(COUNTROWS('fact_signals'), 'fact_signals'[SignalType] IN {"BUY", "STRONG_BUY"})
+
+Sell Signals = CALCULATE(COUNTROWS('fact_signals'), 'fact_signals'[SignalType] IN {"SELL", "STRONG_SELL"})
+
+Strong Buy Signals = CALCULATE(COUNTROWS('fact_signals'), 'fact_signals'[SignalType] = "STRONG_BUY")
+
+Strong Sell Signals = CALCULATE(COUNTROWS('fact_signals'), 'fact_signals'[SignalType] = "STRONG_SELL")
+
+Hold Signals = CALCULATE(COUNTROWS('fact_signals'), 'fact_signals'[SignalType] = "HOLD")
+
+Avg Confidence = AVERAGE('fact_signals'[Confidence])
+
+Max Confidence = MAX('fact_signals'[Confidence])
+
+Min Confidence = MIN('fact_signals'[Confidence])
+
+Signal Hit Rate = 
+DIVIDE(
+    CALCULATE(COUNTROWS('fact_trades'), 'fact_trades'[PnL] > 0),
+    COUNTROWS('fact_trades'),
+    0
+)
+
+Signal Success Rate = 
+DIVIDE(
+    CALCULATE(COUNTROWS('fact_signals'), 
+        FILTER('fact_signals', 
+            LOOKUPVALUE('fact_trades'[PnL], 'fact_trades'[TradeID], 'fact_signals'[SignalID]) > 0
+        )
+    ),
+    COUNTROWS('fact_signals'),
+    0
+)
+
+Signal Frequency Daily = 
+DIVIDE(
+    [Total Signals],
+    DISTINCTCOUNT('dim_date'[Date]),
+    0
+)
+
+Active Signals Count = CALCULATE(COUNTROWS('fact_signals'), 'fact_signals'[Confidence] >= 0.75)
+
+Composite Buy Ratio = DIVIDE([Buy Signals], [Total Signals], 0)
+
+Composite Sell Ratio = DIVIDE([Sell Signals], [Total Signals], 0)
+
+Strong Signal Ratio = 
+DIVIDE(
+    [Strong Buy Signals] + [Strong Sell Signals],
+    [Total Signals],
+    0
+)
+
+Avg Composite Score = 
+AVERAGE('fact_signals'[Confidence])
+
+Signal to Noise Ratio = 
+DIVIDE(
+    CALCULATE(COUNTROWS('fact_signals'), 'fact_signals'[Confidence] > 0.5),
+    CALCULATE(COUNTROWS('fact_signals'), 'fact_signals'[Confidence] <= 0.5),
+    0
+)
+
+Signal Count Last 7 Days = 
+CALCULATE(
+    [Total Signals],
+    FILTER(
+        ALL('dim_date'),
+        'dim_date'[DateKey] >= VALUE(FORMAT(TODAY() - 7, "YYYYMMDD")) &&
+        'dim_date'[DateKey] <= VALUE(FORMAT(TODAY(), "YYYYMMDD"))
+    )
+)
+
+Signal Count Last 30 Days = 
+CALCULATE(
+    [Total Signals],
+    FILTER(
+        ALL('dim_date'),
+        'dim_date'[DateKey] >= VALUE(FORMAT(TODAY() - 30, "YYYYMMDD")) &&
+        'dim_date'[DateKey] <= VALUE(FORMAT(TODAY(), "YYYYMMDD"))
+    )
+)

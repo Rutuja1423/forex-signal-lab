@@ -1,0 +1,8 @@
+StrategyID,StrategyName,Description,Category
+1,MA_Cross,Dual EMA 10/50 Crossover Signal,Technical Analysis
+2,RSI_Reversal,RSI Overbought/Oversold Reversal Signal,Technical Analysis
+3,MACD_Trend,MACD Signal Line Crossover,Technical Analysis
+4,ML_RF,Random Forest Signal Classifier,Machine Learning
+5,ML_XGB,XGBoost Signal Classifier,Machine Learning
+6,RL_PPO,PPO Reinforcement Learning Agent,Reinforcement Learning
+7,Composite,Weighted Multi-Indicator Signal,Technical Analysis
