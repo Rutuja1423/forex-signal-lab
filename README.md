@@ -2,6 +2,15 @@
 
 An institutional-grade, multi-asset Forex trading signal framework that combines **Machine Learning ensembles**, **Deep Reinforcement Learning agents**, and **Technical Indicator voting engines** with a rigorous walk-forward backtesting validator and comprehensive risk management analytics.
 
+| | |
+|---|---|
+| **Author** | `<Your Name>` |
+| **Date** | June 2026 |
+| **Project** | Forex Trading Signal AI Agent Platform |
+| **Version** | 0.1.0 |
+| **Language** | Python 3.10+, R 4.0+ |
+| **Assessment** | Data Analyst – Capstone Project 3 |
+
 ---
 
 ## Table of Contents
