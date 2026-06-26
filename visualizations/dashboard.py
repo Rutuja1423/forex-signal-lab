@@ -9,6 +9,9 @@ import plotly.express as px
 from datetime import datetime
 import os
 
+# Base directory = repo root (parent of visualizations/)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 st.set_page_config(
     page_title="Meridian FX Capital - Signal Lab",
     page_icon="📈",
@@ -46,9 +49,13 @@ st.markdown("""
 # ----------------------------------------------------
 @st.cache_data
 def load_data():
-    trades = pd.read_csv("data/trade_log.csv") if os.path.exists("data/trade_log.csv") else pd.DataFrame()
-    equity = pd.read_csv("visualizations/walk_forward_equity.csv") if os.path.exists("visualizations/walk_forward_equity.csv") else pd.DataFrame()
-    mc_pnl = pd.read_csv("visualizations/monte_carlo_pnl_dist.csv") if os.path.exists("visualizations/monte_carlo_pnl_dist.csv") else pd.DataFrame()
+    trades_path = os.path.join(BASE_DIR, "data", "trade_log.csv")
+    equity_path = os.path.join(BASE_DIR, "visualizations", "walk_forward_equity.csv")
+    mc_pnl_path = os.path.join(BASE_DIR, "visualizations", "monte_carlo_pnl_dist.csv")
+    
+    trades = pd.read_csv(trades_path) if os.path.exists(trades_path) else pd.DataFrame()
+    equity = pd.read_csv(equity_path) if os.path.exists(equity_path) else pd.DataFrame()
+    mc_pnl = pd.read_csv(mc_pnl_path) if os.path.exists(mc_pnl_path) else pd.DataFrame()
     
     if not equity.empty:
         equity["DateTime"] = pd.to_datetime(equity["DateTime"])
@@ -138,7 +145,7 @@ elif page == "Signal Intelligence":
     
     st.markdown("### Close Price and Active Signals")
     # Load feature dataset for selected pair
-    features_path = "data/processed/features_full_cleaned_data.csv"
+    features_path = os.path.join(BASE_DIR, "data", "processed", "features_full_cleaned_data.csv")
     if os.path.exists(features_path):
         df = pd.read_csv(features_path)
         pair_df = df[df["PairName"] == pair_select].sort_values("DateTime").head(300).copy()
