@@ -1,0 +1,3 @@
+Regime,Total_PnL,Trade_Count,Avg_PnL,Win_Count,Win_Rate
+LOW_VOL,1500.0,4,375.0,3,75.0
+NORMAL,1000.0,1,1000.0,1,100.0

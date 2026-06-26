@@ -1,0 +1,5 @@
+PairName,Total_PnL,Trade_Count,Avg_PnL,Win_Count,Win_Rate,Contribution_Pct
+GBP/USD,1000.0,1,1000.0,1,100.0,40.0
+USD/JPY,1000.0,1,1000.0,1,100.0,40.0
+USD/INR,500.0,1,500.0,1,100.0,20.0
+EUR/USD,0.0,2,0.0,1,50.0,0.0
